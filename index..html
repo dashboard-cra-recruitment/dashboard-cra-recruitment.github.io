@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Honda Cengkareng Recruitment — Dashboard</title>
+<style>
+  :root { --merah: #c8200e; --merah-tua: #8f1409; --ink: #2b2220; --ink2: #6b5d59; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); background: linear-gradient(135deg, #fff5f3 0%, #ffe6e1 100%); }
+  .kartu { width: 100%; max-width: 440px; background: #fff; border-radius: 18px; box-shadow: 0 10px 40px rgba(143, 20, 9, .18); overflow: hidden; text-align: center; }
+  .atas { background: linear-gradient(135deg, var(--merah) 0%, var(--merah-tua) 100%); color: #fff; padding: 28px 24px 22px; }
+  .atas small { display: block; letter-spacing: .14em; font-size: 11px; font-weight: 700; opacity: .85; text-transform: uppercase; }
+  .atas h1 { margin: 8px 0 0; font-size: 24px; line-height: 1.25; }
+  .isi { padding: 24px; }
+  .isi p { margin: 0 0 18px; font-size: 14.5px; line-height: 1.55; color: var(--ink2); }
+  a.tombol { display: inline-block; background: var(--merah); color: #fff; text-decoration: none; font-weight: 700; padding: 13px 26px; border-radius: 10px; font-size: 15px; }
+  a.tombol:hover, a.tombol:focus { background: var(--merah-tua); }
+  .kecil { margin-top: 16px; font-size: 12.5px; color: var(--ink2); }
+</style>
+</head>
+<body>
+<main class="kartu">
+  <div class="atas"><small>PT Cengkareng Rezeki Abadi</small><h1>Honda Cengkareng Recruitment</h1></div>
+  <div class="isi">
+    <p>Dashboard rekrutmen internal. Anda akan diarahkan ke halaman masuk. Gunakan akun Google kantor (<strong>@hondacengkareng.com</strong>).</p>
+    <a class="tombol" id="masuk" href="https://script.google.com/a/macros/hondacengkareng.com/s/AKfycbyVAT1kwuJpAwE35sV2dooZ1_STXnLeAi7WHwMp-F3TRgTt29Y-yBPt2RtLrOTO0bpn/exec" rel="noopener">Masuk ke Dashboard</a>
+    <div class="kecil" id="info">Mengarahkan Anda…</div>
+  </div>
+</main>
+<script>
+  (function () {
+    var tujuan = document.getElementById('masuk').href;
+    setTimeout(function () { location.replace(tujuan); }, 1200);
+  })();
+</script>
+<noscript><style>#info { display: none; }</style></noscript>
+</body>
+</html>
