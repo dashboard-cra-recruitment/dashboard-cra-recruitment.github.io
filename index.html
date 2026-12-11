@@ -19,21 +19,59 @@
   a.tombol { display: inline-block; background: var(--merah); color: #fff; text-decoration: none; font-weight: 700; padding: 13px 26px; border-radius: 10px; font-size: 15px; }
   a.tombol:hover, a.tombol:focus { background: var(--merah-tua); }
   .kecil { margin-top: 16px; font-size: 12.5px; color: var(--ink2); }
+  .kartu { position: relative; }
+  .bhs { position: absolute; top: 12px; right: 12px; display: none; border: 1px solid rgba(255,255,255,.55); border-radius: 8px; overflow: hidden; }
+  .bhs.siap { display: flex; }
+  .bhs button { border: 0; margin: 0; padding: 5px 10px; min-width: 38px; background: transparent; color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .bhs button[aria-pressed="true"] { background: #fff; color: var(--merah); }
+  .bhs button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
 </style>
 </head>
 <body>
 <main class="kartu">
-  <div class="atas"><small>PT Cengkareng Rezeki Abadi</small><h1>Honda Cengkareng Recruitment</h1></div>
+  <div class="atas"><div class="bhs" id="bhs" role="group" aria-label="Bahasa / Language"><button type="button" data-bhs="id" aria-pressed="true" aria-label="Bahasa Indonesia">ID</button><button type="button" data-bhs="en" aria-pressed="false" aria-label="English">EN</button></div><small>PT Cengkareng Rezeki Abadi</small><h1>Honda Cengkareng Recruitment</h1></div>
   <div class="isi">
-    <p>Dashboard rekrutmen internal. Anda akan diarahkan ke halaman masuk. Gunakan akun Google kantor (<strong>@hondacengkareng.com</strong>).</p>
+    <p id="isi">Dashboard rekrutmen internal. Anda akan diarahkan ke halaman masuk. Gunakan akun Google kantor (<strong>@hondacengkareng.com</strong>).</p>
     <a class="tombol" id="masuk" href="https://script.google.com/a/macros/hondacengkareng.com/s/AKfycbyVAT1kwuJpAwE35sV2dooZ1_STXnLeAi7WHwMp-F3TRgTt29Y-yBPt2RtLrOTO0bpn/exec" rel="noopener">Masuk ke Dashboard</a>
-    <div class="kecil" id="info">Mengarahkan Anda…</div>
+    <div class="kecil" id="info" aria-live="polite">Mengarahkan Anda…</div>
   </div>
 </main>
 <script>
   (function () {
     var tujuan = document.getElementById('masuk').href;
-    setTimeout(function () { location.replace(tujuan); }, 1200);
+    var waktu = setTimeout(function () { location.replace(tujuan); }, 1200);
+    // Tombol ID/EN: hanya teks halaman pengantar ini. Memilih bahasa menghentikan pengalihan otomatis supaya sempat dibaca.
+    // Bila bagian ini gagal, halaman tetap berbahasa Indonesia dan tetap mengalihkan seperti biasa.
+    try {
+      var KUNCI = 'cra_bhs_masuk', bhs = document.getElementById('bhs');
+      var T = {
+        id: { isi: 'Dashboard rekrutmen internal. Anda akan diarahkan ke halaman masuk. Gunakan akun Google kantor (<strong>@hondacengkareng.com</strong>).', masuk: 'Masuk ke Dashboard', info: 'Mengarahkan Anda…', henti: 'Pengalihan otomatis dihentikan. Klik tombol untuk masuk.', judul: 'Honda Cengkareng Recruitment — Dashboard' },
+        en: { isi: 'Internal recruitment dashboard. You will be redirected to the sign-in page. Use your company Google account (<strong>@hondacengkareng.com</strong>).', masuk: 'Go to Dashboard', info: 'Redirecting you…', henti: 'Automatic redirect stopped. Click the button to continue.', judul: 'Honda Cengkareng Recruitment — Dashboard' }
+      };
+      var pasang = function (b, henti) {
+        b = b === 'en' ? 'en' : 'id';
+        var t = T[b];
+        document.getElementById('isi').innerHTML = t.isi;
+        document.getElementById('masuk').textContent = t.masuk;
+        document.getElementById('info').textContent = henti ? t.henti : t.info;
+        document.title = t.judul;
+        document.documentElement.setAttribute('lang', b);
+        Array.prototype.forEach.call(bhs.querySelectorAll('button[data-bhs]'), function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-bhs') === b ? 'true' : 'false'); });
+      };
+      var awal = 'id', dariAlamat = /[?&]bhs=(id|en)(?:&|$)/.exec(location.search || '');
+      if (dariAlamat) awal = dariAlamat[1];
+      else { try { awal = localStorage.getItem(KUNCI) === 'en' ? 'en' : 'id'; } catch (e) { awal = 'id'; } }
+      bhs.addEventListener('click', function (ev) {
+        var t = ev.target; while (t && t !== bhs && !(t.getAttribute && t.getAttribute('data-bhs'))) t = t.parentNode;
+        if (!t || t === bhs) return;
+        var b = t.getAttribute('data-bhs');
+        clearTimeout(waktu);
+        pasang(b, true);
+        try { localStorage.setItem(KUNCI, b === 'en' ? 'en' : 'id'); } catch (e) { /* penyimpanan diblokir: abaikan */ }
+      });
+      pasang(awal, false);
+      bhs.className += ' siap';
+    } catch (e) { /* tetap Indonesia */ }
   })();
 </script>
 <noscript><style>#info { display: none; }</style></noscript>
